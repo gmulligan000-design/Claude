@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Country Letter Game</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+    }
+
+    /* ── SCREENS ── */
+    .screen { display: none; }
+    .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+    /* ── HOME SCREEN ── */
+    #home-screen {
+      min-height: 100vh;
+      justify-content: center;
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 1.1rem;
+      margin-bottom: 2.5rem;
+      text-align: center;
+    }
+
+    .letter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+      gap: 10px;
+      max-width: 700px;
+      width: 100%;
+    }
+
+    .letter-btn {
+      background: #1e293b;
+      border: 2px solid #334155;
+      color: #e2e8f0;
+      font-size: 1.4rem;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 18px 0;
+      cursor: pointer;
+      transition: all .18s;
+      position: relative;
+    }
+
+    .letter-btn:hover {
+      background: #38bdf8;
+      border-color: #38bdf8;
+      color: #0f172a;
+      transform: translateY(-2px);
+    }
+
+    .letter-btn.has-score::after {
+      content: '★';
+      position: absolute;
+      top: 4px;
+      right: 6px;
+      font-size: 0.65rem;
+      color: #facc15;
+    }
+
+    /* ── GAME SCREEN ── */
+    #game-screen {
+      min-height: 100vh;
+      padding: 1.5rem 1rem;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .game-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      background: #1e293b;
+      border: 2px solid #334155;
+      color: #94a3b8;
+      font-size: 1rem;
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .back-btn:hover { border-color: #94a3b8; color: #e2e8f0; }
+
+    .big-letter {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 1.5rem;
+      margin-left: auto;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #1e293b;
+      border-radius: 10px;
+      padding: 8px 16px;
+      min-width: 80px;
+    }
+
+    .stat-label { font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: .05em; }
+    .stat-value { font-size: 1.3rem; font-weight: 700; color: #38bdf8; }
+    .stat-value.timer-running { color: #fb923c; }
+    .stat-value.best { color: #facc15; }
+
+    /* progress bar */
+    .progress-wrap {
+      width: 100%;
+      background: #1e293b;
+      border-radius: 99px;
+      height: 10px;
+      margin-bottom: 1rem;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+      border-radius: 99px;
+      transition: width .3s;
+    }
+
+    /* input */
+    .input-row {
+      width: 100%;
+      display: flex;
+      gap: 10px;
+      margin-bottom: 1rem;
+    }
+
+    #country-input {
+      flex: 1;
+      background: #1e293b;
+      border: 2px solid #334155;
+      color: #e2e8f0;
+      font-size: 1.1rem;
+      padding: 12px 16px;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color .15s;
+    }
+
+    #country-input:focus { border-color: #38bdf8; }
+    #country-input:disabled { opacity: .5; }
+
+    #submit-btn {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border: none;
+      color: #0f172a;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 12px 22px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+
+    #submit-btn:hover { opacity: .85; }
+    #submit-btn:disabled { opacity: .4; cursor: default; }
+
+    .feedback {
+      min-height: 1.6rem;
+      font-size: 0.95rem;
+      margin-bottom: 0.8rem;
+      font-weight: 600;
+    }
+
+    .feedback.correct { color: #4ade80; }
+    .feedback.wrong   { color: #f87171; }
+    .feedback.already { color: #facc15; }
+
+    /* country list */
+    .found-section {
+      width: 100%;
+    }
+
+    .found-title {
+      font-size: 0.8rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 0.5rem;
+    }
+
+    .country-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .country-tag {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 0.88rem;
+      color: #a5f3fc;
+      animation: popIn .2s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.7); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    /* ── RESULT SCREEN ── */
+    #result-screen {
+      min-height: 100vh;
+      justify-content: center;
+      padding: 2rem;
+      gap: 1.2rem;
+      text-align: center;
+    }
+
+    .result-letter {
+      font-size: 5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1;
+    }
+
+    .result-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .result-grid {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .result-card {
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 1.2rem 2rem;
+      min-width: 140px;
+    }
+
+    .result-card .label { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: .06em; }
+    .result-card .value { font-size: 2rem; font-weight: 800; color: #38bdf8; }
+    .result-card .value.gold { color: #facc15; }
+    .result-card .value.green { color: #4ade80; }
+
+    .new-best-badge {
+      background: linear-gradient(135deg, #facc15, #f59e0b);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 6px 18px;
+      border-radius: 99px;
+      display: none;
+    }
+
+    .new-best-badge.show { display: inline-block; }
+
+    .missed-section {
+      width: 100%;
+      max-width: 600px;
+      text-align: left;
+    }
+
+    .missed-title {
+      font-size: 0.8rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 0.5rem;
+    }
+
+    .missed-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .missed-tag {
+      background: #1e293b;
+      border: 1px solid #4b1e1e;
+      border-radius: 6px;
+      padding: 4px 12px;
+      font-size: 0.88rem;
+      color: #fca5a5;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      border: none;
+      color: #0f172a;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 14px 28px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+
+    .btn-primary:hover { opacity: .85; }
+
+    .btn-secondary {
+      background: #1e293b;
+      border: 2px solid #334155;
+      color: #94a3b8;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 14px 28px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .btn-secondary:hover { border-color: #94a3b8; color: #e2e8f0; }
+
+    /* ── GIVE UP button ── */
+    #giveup-btn {
+      background: transparent;
+      border: 2px solid #7f1d1d;
+      color: #f87171;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .15s;
+      margin-top: auto;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    #giveup-btn:hover { background: #7f1d1d33; }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 2rem; }
+      .letter-grid { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════ HOME SCREEN ══════════════ -->
+<div id="home-screen" class="screen active">
+  <h1>Country Letter Game</h1>
+  <p class="subtitle">Pick a letter — name every country that starts with it!</p>
+  <div class="letter-grid" id="letter-grid"></div>
+</div>
+
+<!-- ══════════════ GAME SCREEN ══════════════ -->
+<div id="game-screen" class="screen">
+  <div class="game-header">
+    <button class="back-btn" id="back-btn">← Home</button>
+    <div class="big-letter" id="game-letter"></div>
+    <div class="stats-row">
+      <div class="stat">
+        <span class="stat-label">Found</span>
+        <span class="stat-value" id="found-count">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Total</span>
+        <span class="stat-value" id="total-count">0</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Time</span>
+        <span class="stat-value timer-running" id="timer-display">0:00</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Best</span>
+        <span class="stat-value best" id="best-display">--</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progress-bar" style="width:0%"></div>
+  </div>
+
+  <div class="input-row">
+    <input id="country-input" type="text" placeholder="Type a country name and press Enter…" autocomplete="off" />
+    <button id="submit-btn">Submit</button>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+
+  <div class="found-section">
+    <div class="found-title">Countries found</div>
+    <div class="country-list" id="country-list"></div>
+  </div>
+
+  <button id="giveup-btn">Give Up / See Answers</button>
+</div>
+
+<!-- ══════════════ RESULT SCREEN ══════════════ -->
+<div id="result-screen" class="screen">
+  <div class="result-letter" id="result-letter"></div>
+  <div class="result-title" id="result-title"></div>
+  <span class="new-best-badge" id="new-best-badge">New Best Time!</span>
+
+  <div class="result-grid">
+    <div class="result-card">
+      <div class="label">Found</div>
+      <div class="value green" id="result-found">0</div>
+    </div>
+    <div class="result-card">
+      <div class="label">Total</div>
+      <div class="value" id="result-total">0</div>
+    </div>
+    <div class="result-card">
+      <div class="label">Your Time</div>
+      <div class="value" id="result-time">0:00</div>
+    </div>
+    <div class="result-card">
+      <div class="label">Best Time</div>
+      <div class="value gold" id="result-best">--</div>
+    </div>
+  </div>
+
+  <div class="missed-section" id="missed-section" style="display:none">
+    <div class="missed-title">Countries you missed</div>
+    <div class="missed-list" id="missed-list"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-primary" id="play-again-btn">Play Again</button>
+    <button class="btn-secondary" id="home-btn">← Home</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════
+//  DATA — all UN-recognised + commonly included
+//  sovereign states, sorted A-Z
+// ══════════════════════════════════════════════
+const ALL_COUNTRIES = [
+  "Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda",
+  "Argentina","Armenia","Australia","Austria","Azerbaijan",
+  "Bahamas","Bahrain","Bangladesh","Barbados","Belarus","Belgium","Belize",
+  "Benin","Bhutan","Bolivia","Bosnia and Herzegovina","Botswana","Brazil",
+  "Brunei","Bulgaria","Burkina Faso","Burundi",
+  "Cabo Verde","Cambodia","Cameroon","Canada","Central African Republic","Chad",
+  "Chile","China","Colombia","Comoros","Congo","Costa Rica","Croatia","Cuba",
+  "Cyprus","Czech Republic",
+  "Denmark","Djibouti","Dominica","Dominican Republic",
+  "Ecuador","Egypt","El Salvador","Equatorial Guinea","Eritrea","Estonia",
+  "Eswatini","Ethiopia",
+  "Fiji","Finland","France",
+  "Gabon","Gambia","Georgia","Germany","Ghana","Greece","Grenada","Guatemala",
+  "Guinea","Guinea-Bissau","Guyana",
+  "Haiti","Honduras","Hungary",
+  "Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy",
+  "Jamaica","Japan","Jordan",
+  "Kazakhstan","Kenya","Kiribati","Kuwait","Kyrgyzstan",
+  "Laos","Latvia","Lebanon","Lesotho","Liberia","Libya","Liechtenstein",
+  "Lithuania","Luxembourg",
+  "Madagascar","Malawi","Malaysia","Maldives","Mali","Malta","Marshall Islands",
+  "Mauritania","Mauritius","Mexico","Micronesia","Moldova","Monaco","Mongolia",
+  "Montenegro","Morocco","Mozambique","Myanmar",
+  "Namibia","Nauru","Nepal","Netherlands","New Zealand","Nicaragua","Niger",
+  "Nigeria","North Korea","North Macedonia","Norway",
+  "Oman",
+  "Pakistan","Palau","Palestine","Panama","Papua New Guinea","Paraguay","Peru",
+  "Philippines","Poland","Portugal",
+  "Qatar",
+  "Romania","Russia","Rwanda",
+  "Saint Kitts and Nevis","Saint Lucia","Saint Vincent and the Grenadines",
+  "Samoa","San Marino","Sao Tome and Principe","Saudi Arabia","Senegal","Serbia",
+  "Seychelles","Sierra Leone","Singapore","Slovakia","Slovenia","Solomon Islands",
+  "Somalia","South Africa","South Korea","South Sudan","Spain","Sri Lanka",
+  "Sudan","Suriname","Sweden","Switzerland","Syria",
+  "Taiwan","Tajikistan","Tanzania","Thailand","Timor-Leste","Togo","Tonga",
+  "Trinidad and Tobago","Tunisia","Turkey","Turkmenistan","Tuvalu",
+  "Uganda","Ukraine","United Arab Emirates","United Kingdom","United States",
+  "Uruguay","Uzbekistan",
+  "Vanuatu","Vatican City","Venezuela","Vietnam",
+  "Yemen",
+  "Zambia","Zimbabwe"
+];
+
+// Build map: letter -> array of countries
+const byLetter = {};
+for (const c of ALL_COUNTRIES) {
+  const l = c[0].toUpperCase();
+  (byLetter[l] = byLetter[l] || []).push(c);
+}
+
+// ── Local storage helpers ──────────────────────
+const LS_KEY = 'countryLetterGameScores';
+
+function loadScores() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }
+  catch { return {}; }
+}
+
+function saveScore(letter, seconds) {
+  const scores = loadScores();
+  const prev = scores[letter];
+  let isNew = false;
+  if (prev === undefined || seconds < prev) {
+    scores[letter] = seconds;
+    isNew = true;
+  }
+  localStorage.setItem(LS_KEY, JSON.stringify(scores));
+  return isNew;
+}
+
+function getBest(letter) {
+  return loadScores()[letter];
+}
+
+function fmtTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return `${m}:${sec.toString().padStart(2, '0')}`;
+}
+
+// ── Game state ────────────────────────────────
+let currentLetter = '';
+let targetCountries = [];
+let foundSet = new Set();
+let timerInterval = null;
+let elapsedSeconds = 0;
+let gameComplete = false;
+
+// ── DOM refs ──────────────────────────────────
+const homeScreen   = document.getElementById('home-screen');
+const gameScreen   = document.getElementById('game-screen');
+const resultScreen = document.getElementById('result-screen');
+
+const letterGrid   = document.getElementById('letter-grid');
+const gameLetter   = document.getElementById('game-letter');
+const foundCount   = document.getElementById('found-count');
+const totalCount   = document.getElementById('total-count');
+const timerDisplay = document.getElementById('timer-display');
+const bestDisplay  = document.getElementById('best-display');
+const progressBar  = document.getElementById('progress-bar');
+const countryInput = document.getElementById('country-input');
+const submitBtn    = document.getElementById('submit-btn');
+const feedback     = document.getElementById('feedback');
+const countryList  = document.getElementById('country-list');
+const giveupBtn    = document.getElementById('giveup-btn');
+
+// result screen
+const resultLetter   = document.getElementById('result-letter');
+const resultTitle    = document.getElementById('result-title');
+const newBestBadge   = document.getElementById('new-best-badge');
+const resultFound    = document.getElementById('result-found');
+const resultTotal    = document.getElementById('result-total');
+const resultTime     = document.getElementById('result-time');
+const resultBest     = document.getElementById('result-best');
+const missedSection  = document.getElementById('missed-section');
+const missedList     = document.getElementById('missed-list');
+const playAgainBtn   = document.getElementById('play-again-btn');
+const homeBtn        = document.getElementById('home-btn');
+const backBtn        = document.getElementById('back-btn');
+
+// ── Build letter grid ─────────────────────────
+function buildGrid() {
+  letterGrid.innerHTML = '';
+  const scores = loadScores();
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(l => {
+    const btn = document.createElement('button');
+    btn.className = 'letter-btn' + (scores[l] !== undefined ? ' has-score' : '');
+    btn.textContent = l;
+    // disable letters with no countries
+    if (!byLetter[l] || byLetter[l].length === 0) {
+      btn.disabled = true;
+      btn.style.opacity = '0.25';
+    } else {
+      btn.addEventListener('click', () => startGame(l));
+    }
+    letterGrid.appendChild(btn);
+  });
+}
+
+// ── Screen switcher ───────────────────────────
+function showScreen(id) {
+  [homeScreen, gameScreen, resultScreen].forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── Start game ────────────────────────────────
+function startGame(letter) {
+  currentLetter = letter;
+  targetCountries = (byLetter[letter] || []).slice();
+  foundSet = new Set();
+  elapsedSeconds = 0;
+  gameComplete = false;
+  feedback.textContent = '';
+  feedback.className = 'feedback';
+  countryList.innerHTML = '';
+  countryInput.value = '';
+  countryInput.disabled = false;
+  submitBtn.disabled = false;
+
+  gameLetter.textContent = letter;
+  foundCount.textContent = '0';
+  totalCount.textContent = targetCountries.length;
+  timerDisplay.textContent = '0:00';
+  timerDisplay.className = 'stat-value timer-running';
+  progressBar.style.width = '0%';
+
+  const best = getBest(letter);
+  bestDisplay.textContent = best !== undefined ? fmtTime(best) : '--';
+
+  showScreen('game-screen');
+  countryInput.focus();
+
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (!gameComplete) {
+      elapsedSeconds++;
+      timerDisplay.textContent = fmtTime(elapsedSeconds);
+    }
+  }, 1000);
+}
+
+// ── Normalise input for fuzzy matching ────────
+function normalise(str) {
+  return str.trim().toLowerCase()
+    .replace(/[''`]/g, "'")
+    .replace(/\s+/g, ' ');
+}
+
+// Accept common alternative names
+const ALIASES = {
+  'cape verde': 'Cabo Verde',
+  'congo republic': 'Congo',
+  'republic of the congo': 'Congo',
+  'democratic republic of the congo': 'Congo',
+  'drc': 'Congo',
+  'czech': 'Czech Republic',
+  'czechia': 'Czech Republic',
+  'east timor': 'Timor-Leste',
+  'iran': 'Iran',
+  'north korea': 'North Korea',
+  'south korea': 'South Korea',
+  'korea': 'South Korea',
+  'laos': 'Laos',
+  'moldova': 'Moldova',
+  'myanmar': 'Myanmar',
+  'burma': 'Myanmar',
+  'russia': 'Russia',
+  'syria': 'Syria',
+  'taiwan': 'Taiwan',
+  'usa': 'United States',
+  'us': 'United States',
+  'united states of america': 'United States',
+  'america': 'United States',
+  'uk': 'United Kingdom',
+  'great britain': 'United Kingdom',
+  'britain': 'United Kingdom',
+  'uae': 'United Arab Emirates',
+  'sao tome': 'Sao Tome and Principe',
+  'saint kitts': 'Saint Kitts and Nevis',
+  'st kitts': 'Saint Kitts and Nevis',
+  'saint lucia': 'Saint Lucia',
+  'st lucia': 'Saint Lucia',
+  'saint vincent': 'Saint Vincent and the Grenadines',
+  'st vincent': 'Saint Vincent and the Grenadines',
+  'trinidad': 'Trinidad and Tobago',
+  'tobago': 'Trinidad and Tobago',
+  'vietnam': 'Vietnam',
+  'viet nam': 'Vietnam',
+  'north macedonia': 'North Macedonia',
+  'macedonia': 'North Macedonia',
+  'eswatini': 'Eswatini',
+  'swaziland': 'Eswatini',
+  'palestine': 'Palestine',
+  'west bank': 'Palestine',
+  'holy see': 'Vatican City',
+  'vatican': 'Vatican City',
+  'micronesia': 'Micronesia',
+};
+
+function resolveInput(raw) {
+  const n = normalise(raw);
+  if (ALIASES[n]) return ALIASES[n];
+  // try direct match
+  for (const c of targetCountries) {
+    if (normalise(c) === n) return c;
+  }
+  return null;
+}
+
+// ── Submit answer ─────────────────────────────
+function submitAnswer() {
+  if (gameComplete) return;
+  const raw = countryInput.value.trim();
+  if (!raw) return;
+
+  const resolved = resolveInput(raw);
+
+  if (!resolved) {
+    // check if it starts with the right letter
+    if (raw[0].toUpperCase() !== currentLetter) {
+      setFeedback(`That doesn't start with ${currentLetter}!`, 'wrong');
+    } else {
+      setFeedback(`Not a recognised country. Try again!`, 'wrong');
+    }
+    countryInput.select();
+    return;
+  }
+
+  if (!targetCountries.includes(resolved)) {
+    setFeedback(`"${resolved}" doesn't start with ${currentLetter}.`, 'wrong');
+    countryInput.select();
+    return;
+  }
+
+  if (foundSet.has(resolved)) {
+    setFeedback(`You already found ${resolved}!`, 'already');
+    countryInput.select();
+    return;
+  }
+
+  // ✓ Correct!
+  foundSet.add(resolved);
+  countryInput.value = '';
+  setFeedback(`✓ ${resolved}`, 'correct');
+  addCountryTag(resolved);
+
+  foundCount.textContent = foundSet.size;
+  progressBar.style.width = `${(foundSet.size / targetCountries.length) * 100}%`;
+
+  if (foundSet.size === targetCountries.length) {
+    finishGame(true);
+  }
+}
+
+function setFeedback(msg, type) {
+  feedback.textContent = msg;
+  feedback.className = `feedback ${type}`;
+}
+
+function addCountryTag(name) {
+  const tag = document.createElement('span');
+  tag.className = 'country-tag';
+  tag.textContent = name;
+  countryList.appendChild(tag);
+}
+
+// ── Finish game ───────────────────────────────
+function finishGame(completed) {
+  gameComplete = true;
+  clearInterval(timerInterval);
+  countryInput.disabled = true;
+  submitBtn.disabled = true;
+  timerDisplay.className = 'stat-value';
+
+  const missed = targetCountries.filter(c => !foundSet.has(c));
+  let isNewBest = false;
+
+  // Only save time if user completed all countries
+  if (completed) {
+    isNewBest = saveScore(currentLetter, elapsedSeconds);
+  }
+
+  const best = getBest(currentLetter);
+
+  // Populate result screen
+  resultLetter.textContent = currentLetter;
+  resultTitle.textContent = completed
+    ? 'You got them all!'
+    : `You found ${foundSet.size} of ${targetCountries.length}`;
+
+  newBestBadge.classList.toggle('show', isNewBest);
+  resultFound.textContent = foundSet.size;
+  resultTotal.textContent = targetCountries.length;
+  resultTime.textContent = fmtTime(elapsedSeconds);
+  resultBest.textContent = best !== undefined ? fmtTime(best) : '--';
+
+  missedList.innerHTML = '';
+  if (missed.length > 0) {
+    missedSection.style.display = '';
+    missed.sort().forEach(c => {
+      const tag = document.createElement('span');
+      tag.className = 'missed-tag';
+      tag.textContent = c;
+      missedList.appendChild(tag);
+    });
+  } else {
+    missedSection.style.display = 'none';
+  }
+
+  showScreen('result-screen');
+  buildGrid(); // refresh stars
+}
+
+// ── Event listeners ───────────────────────────
+countryInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitAnswer();
+});
+
+submitBtn.addEventListener('click', submitAnswer);
+
+giveupBtn.addEventListener('click', () => {
+  if (confirm('Give up? You\'ll see all the answers.')) {
+    finishGame(false);
+  }
+});
+
+backBtn.addEventListener('click', () => {
+  clearInterval(timerInterval);
+  showScreen('home-screen');
+  buildGrid();
+});
+
+playAgainBtn.addEventListener('click', () => startGame(currentLetter));
+homeBtn.addEventListener('click', () => {
+  showScreen('home-screen');
+  buildGrid();
+});
+
+// ── Init ──────────────────────────────────────
+buildGrid();
+</script>
+</body>
+</html>
