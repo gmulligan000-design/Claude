@@ -18,12 +18,105 @@
     .screen { display: none; }
     .screen.active { display: flex; flex-direction: column; align-items: center; }
 
+    /* ══════════════ LOGIN SCREEN ══════════════ */
+    #login-screen {
+      min-height: 100vh;
+      justify-content: center;
+      padding: 2rem;
+      gap: 1.5rem;
+      text-align: center;
+    }
+
+    .login-title {
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .login-sub {
+      color: #94a3b8;
+      font-size: 1.1rem;
+    }
+
+    .player-buttons {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+
+    .player-btn {
+      width: 160px;
+      height: 160px;
+      border: none;
+      border-radius: 24px;
+      font-size: 1.6rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform .15s, box-shadow .15s;
+      box-shadow: 0 4px 20px #0004;
+    }
+
+    .player-btn:hover { transform: translateY(-4px); box-shadow: 0 8px 30px #0006; }
+
+    .player-btn .avatar { font-size: 2.8rem; }
+
+    .player-btn.gary {
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      color: #0f172a;
+    }
+
+    .player-btn.mi {
+      background: linear-gradient(135deg, #f472b6, #a855f7);
+      color: #fff;
+    }
+
     /* ── HOME SCREEN ── */
     #home-screen {
       min-height: 100vh;
       justify-content: center;
       padding: 2rem;
     }
+
+    .home-player-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 700px;
+      margin-bottom: 1.5rem;
+    }
+
+    .home-player-badge {
+      font-size: 0.9rem;
+      font-weight: 700;
+      padding: 6px 16px;
+      border-radius: 99px;
+    }
+
+    .home-player-badge.gary { background: #0c4a6e; color: #38bdf8; }
+    .home-player-badge.mi   { background: #4a044e; color: #f0abfc; }
+
+    .switch-btn {
+      background: none;
+      border: 1px solid #334155;
+      color: #64748b;
+      font-size: 0.8rem;
+      padding: 5px 12px;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .switch-btn:hover { border-color: #94a3b8; color: #e2e8f0; }
 
     h1 {
       font-size: 2.8rem;
@@ -57,10 +150,13 @@
       font-size: 1.4rem;
       font-weight: 700;
       border-radius: 12px;
-      padding: 18px 0;
+      padding: 14px 0 10px;
       cursor: pointer;
       transition: all .18s;
-      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
     }
 
     .letter-btn:hover {
@@ -70,13 +166,15 @@
       transform: translateY(-2px);
     }
 
-    .letter-btn.has-score::after {
-      content: '★';
-      position: absolute;
-      top: 4px;
-      right: 6px;
-      font-size: 0.65rem;
+    .letter-btn:hover .btn-score { color: #0f172a; }
+
+    .btn-score {
+      font-size: 0.52rem;
+      font-weight: 700;
       color: #facc15;
+      text-transform: uppercase;
+      letter-spacing: .03em;
+      min-height: 0.8em;
     }
 
     /* ── GAME SCREEN ── */
@@ -119,12 +217,23 @@
       line-height: 1;
     }
 
+    .playing-as {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 99px;
+      margin-left: auto;
+    }
+
+    .playing-as.gary { background: #0c4a6e; color: #38bdf8; }
+    .playing-as.mi   { background: #4a044e; color: #f0abfc; }
+
     .stats-row {
       display: flex;
-      gap: 1.5rem;
-      margin-left: auto;
+      gap: 1rem;
+      width: 100%;
       flex-wrap: wrap;
-      align-items: center;
+      margin-bottom: 0.5rem;
     }
 
     .stat {
@@ -134,7 +243,8 @@
       background: #1e293b;
       border-radius: 10px;
       padding: 8px 16px;
-      min-width: 80px;
+      min-width: 72px;
+      flex: 1;
     }
 
     .stat-label { font-size: 0.7rem; color: #64748b; text-transform: uppercase; letter-spacing: .05em; }
@@ -151,6 +261,7 @@
       margin-bottom: 1rem;
       overflow: hidden;
     }
+
     .progress-bar {
       height: 100%;
       background: linear-gradient(90deg, #38bdf8, #818cf8);
@@ -207,10 +318,8 @@
     .feedback.wrong   { color: #f87171; }
     .feedback.already { color: #facc15; }
 
-    /* country list */
-    .found-section {
-      width: 100%;
-    }
+    /* found countries */
+    .found-section { width: 100%; margin-bottom: 1.2rem; }
 
     .found-title {
       font-size: 0.8rem;
@@ -240,6 +349,103 @@
       from { transform: scale(0.7); opacity: 0; }
       to   { transform: scale(1);   opacity: 1; }
     }
+
+    /* ── HINTS LIST ── */
+    .hints-section {
+      width: 100%;
+      border-top: 1px solid #1e293b;
+      padding-top: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .hints-title {
+      font-size: 0.8rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 0.6rem;
+    }
+
+    .hints-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .hint-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 10px;
+      background: #1e293b;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+      transition: background .25s, border-color .25s;
+    }
+
+    .hint-item.revealed {
+      background: #052e16;
+      border-color: #166534;
+      animation: revealPop .3s ease;
+    }
+
+    @keyframes revealPop {
+      0%   { transform: scale(1); }
+      50%  { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    .hint-continent {
+      font-size: 0.65rem;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+      min-width: 76px;
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .hint-continent.africa   { background: #451a03; color: #fb923c; }
+    .hint-continent.asia     { background: #052e16; color: #4ade80; }
+    .hint-continent.europe   { background: #1e3a5f; color: #60a5fa; }
+    .hint-continent.namerica { background: #3b0764; color: #c084fc; }
+    .hint-continent.samerica { background: #450a0a; color: #fca5a5; }
+    .hint-continent.oceania  { background: #0c4a6e; color: #38bdf8; }
+
+    .hint-name {
+      font-family: monospace;
+      font-size: 1rem;
+      color: #475569;
+      letter-spacing: 2px;
+    }
+
+    .hint-item.revealed .hint-name {
+      font-family: 'Segoe UI', sans-serif;
+      letter-spacing: normal;
+      color: #4ade80;
+      font-weight: 600;
+    }
+
+    /* ── GIVE UP button ── */
+    #giveup-btn {
+      background: transparent;
+      border: 2px solid #7f1d1d;
+      color: #f87171;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .15s;
+      width: 100%;
+      max-width: 720px;
+      margin-top: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    #giveup-btn:hover { background: #7f1d1d33; }
 
     /* ── RESULT SCREEN ── */
     #result-screen {
@@ -275,7 +481,7 @@
       background: #1e293b;
       border-radius: 14px;
       padding: 1.2rem 2rem;
-      min-width: 140px;
+      min-width: 120px;
     }
 
     .result-card .label { font-size: 0.75rem; color: #64748b; text-transform: uppercase; letter-spacing: .06em; }
@@ -295,6 +501,53 @@
 
     .new-best-badge.show { display: inline-block; }
 
+    /* Leaderboard */
+    .leaderboard {
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 1.2rem 1.8rem;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .lb-title {
+      font-size: 0.75rem;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 0.8rem;
+      text-align: center;
+    }
+
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+    }
+
+    .lb-row + .lb-row { border-top: 1px solid #334155; }
+
+    .lb-left { display: flex; align-items: center; gap: 6px; }
+
+    .lb-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .lb-dot.gary { background: #38bdf8; }
+    .lb-dot.mi   { background: #f472b6; }
+
+    .lb-name { font-weight: 600; text-transform: capitalize; }
+
+    .lb-time { font-weight: 700; font-size: 1.1rem; color: #94a3b8; }
+    .lb-time.has-score { color: #38bdf8; }
+    .lb-time.winner { color: #facc15; }
+
+    .lb-crown { font-size: 0.9rem; margin-left: 4px; }
+
+    /* Missed section */
     .missed-section {
       width: 100%;
       max-width: 600px;
@@ -359,34 +612,38 @@
 
     .btn-secondary:hover { border-color: #94a3b8; color: #e2e8f0; }
 
-    /* ── GIVE UP button ── */
-    #giveup-btn {
-      background: transparent;
-      border: 2px solid #7f1d1d;
-      color: #f87171;
-      font-size: 0.9rem;
-      font-weight: 600;
-      padding: 10px 20px;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all .15s;
-      margin-top: auto;
-      width: 100%;
-      max-width: 720px;
-    }
-
-    #giveup-btn:hover { background: #7f1d1d33; }
-
     @media (max-width: 480px) {
+      .login-title { font-size: 2rem; }
       h1 { font-size: 2rem; }
       .letter-grid { grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); }
+      .player-btn { width: 130px; height: 130px; }
     }
   </style>
 </head>
 <body>
 
+<!-- ══════════════ LOGIN SCREEN ══════════════ -->
+<div id="login-screen" class="screen active">
+  <div class="login-title">Country Letter Game</div>
+  <p class="login-sub">Who's playing?</p>
+  <div class="player-buttons">
+    <button class="player-btn gary" onclick="login('gary')">
+      <span class="avatar">👦</span>
+      Gary
+    </button>
+    <button class="player-btn mi" onclick="login('mi')">
+      <span class="avatar">👧</span>
+      Mi
+    </button>
+  </div>
+</div>
+
 <!-- ══════════════ HOME SCREEN ══════════════ -->
-<div id="home-screen" class="screen active">
+<div id="home-screen" class="screen">
+  <div class="home-player-bar">
+    <span class="home-player-badge" id="home-player-badge"></span>
+    <button class="switch-btn" id="switch-btn">Switch Player</button>
+  </div>
   <h1>Country Letter Game</h1>
   <p class="subtitle">Pick a letter — name every country that starts with it!</p>
   <div class="letter-grid" id="letter-grid"></div>
@@ -397,32 +654,34 @@
   <div class="game-header">
     <button class="back-btn" id="back-btn">← Home</button>
     <div class="big-letter" id="game-letter"></div>
-    <div class="stats-row">
-      <div class="stat">
-        <span class="stat-label">Found</span>
-        <span class="stat-value" id="found-count">0</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Total</span>
-        <span class="stat-value" id="total-count">0</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Time</span>
-        <span class="stat-value timer-running" id="timer-display">0:00</span>
-      </div>
-      <div class="stat">
-        <span class="stat-label">Best</span>
-        <span class="stat-value best" id="best-display">--</span>
-      </div>
+    <span class="playing-as" id="playing-as-badge"></span>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat">
+      <span class="stat-label">Found</span>
+      <span class="stat-value" id="found-count">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Total</span>
+      <span class="stat-value" id="total-count">0</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Time</span>
+      <span class="stat-value timer-running" id="timer-display">0:00</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">My Best</span>
+      <span class="stat-value best" id="best-display">--</span>
     </div>
   </div>
 
-  <div class="progress-wrap">
+  <div class="progress-wrap" style="margin-top:1rem">
     <div class="progress-bar" id="progress-bar" style="width:0%"></div>
   </div>
 
   <div class="input-row">
-    <input id="country-input" type="text" placeholder="Type a country name and press Enter…" autocomplete="off" />
+    <input id="country-input" type="text" placeholder="Type a country and press Enter…" autocomplete="off" />
     <button id="submit-btn">Submit</button>
   </div>
 
@@ -433,6 +692,12 @@
     <div class="country-list" id="country-list"></div>
   </div>
 
+  <!-- Hidden countries hints -->
+  <div class="hints-section">
+    <div class="hints-title">All countries for this letter — letters hidden, continent shown</div>
+    <div class="hints-list" id="hints-list"></div>
+  </div>
+
   <button id="giveup-btn">Give Up / See Answers</button>
 </div>
 
@@ -440,7 +705,7 @@
 <div id="result-screen" class="screen">
   <div class="result-letter" id="result-letter"></div>
   <div class="result-title" id="result-title"></div>
-  <span class="new-best-badge" id="new-best-badge">New Best Time!</span>
+  <span class="new-best-badge" id="new-best-badge">🏆 New Best Time!</span>
 
   <div class="result-grid">
     <div class="result-card">
@@ -455,9 +720,30 @@
       <div class="label">Your Time</div>
       <div class="value" id="result-time">0:00</div>
     </div>
-    <div class="result-card">
-      <div class="label">Best Time</div>
-      <div class="value gold" id="result-best">--</div>
+  </div>
+
+  <!-- Gary vs Mi leaderboard -->
+  <div class="leaderboard">
+    <div class="lb-title">Best Times for this letter</div>
+    <div class="lb-row">
+      <div class="lb-left">
+        <span class="lb-dot gary"></span>
+        <span class="lb-name">Gary</span>
+      </div>
+      <div>
+        <span class="lb-time" id="lb-gary">--</span>
+        <span class="lb-crown" id="lb-gary-crown"></span>
+      </div>
+    </div>
+    <div class="lb-row">
+      <div class="lb-left">
+        <span class="lb-dot mi"></span>
+        <span class="lb-name">Mi</span>
+      </div>
+      <div>
+        <span class="lb-time" id="lb-mi">--</span>
+        <span class="lb-crown" id="lb-mi-crown"></span>
+      </div>
     </div>
   </div>
 
@@ -474,8 +760,7 @@
 
 <script>
 // ══════════════════════════════════════════════
-//  DATA — all UN-recognised + commonly included
-//  sovereign states, sorted A-Z
+//  COUNTRIES + CONTINENTS
 // ══════════════════════════════════════════════
 const ALL_COUNTRIES = [
   "Afghanistan","Albania","Algeria","Andorra","Angola","Antigua and Barbuda",
@@ -522,6 +807,73 @@ const ALL_COUNTRIES = [
   "Zambia","Zimbabwe"
 ];
 
+const CONTINENT = {
+  // Africa
+  "Algeria":"Africa","Angola":"Africa","Benin":"Africa","Botswana":"Africa",
+  "Burkina Faso":"Africa","Burundi":"Africa","Cabo Verde":"Africa","Cameroon":"Africa",
+  "Central African Republic":"Africa","Chad":"Africa","Comoros":"Africa","Congo":"Africa",
+  "Djibouti":"Africa","Egypt":"Africa","Equatorial Guinea":"Africa","Eritrea":"Africa",
+  "Eswatini":"Africa","Ethiopia":"Africa","Gabon":"Africa","Gambia":"Africa",
+  "Ghana":"Africa","Guinea":"Africa","Guinea-Bissau":"Africa","Kenya":"Africa",
+  "Lesotho":"Africa","Liberia":"Africa","Libya":"Africa","Madagascar":"Africa",
+  "Malawi":"Africa","Mali":"Africa","Mauritania":"Africa","Mauritius":"Africa",
+  "Morocco":"Africa","Mozambique":"Africa","Namibia":"Africa","Niger":"Africa",
+  "Nigeria":"Africa","Rwanda":"Africa","Sao Tome and Principe":"Africa",
+  "Senegal":"Africa","Seychelles":"Africa","Sierra Leone":"Africa","Somalia":"Africa",
+  "South Africa":"Africa","South Sudan":"Africa","Sudan":"Africa","Tanzania":"Africa",
+  "Togo":"Africa","Tunisia":"Africa","Uganda":"Africa","Zambia":"Africa","Zimbabwe":"Africa",
+  // Asia
+  "Afghanistan":"Asia","Armenia":"Asia","Azerbaijan":"Asia","Bahrain":"Asia",
+  "Bangladesh":"Asia","Bhutan":"Asia","Brunei":"Asia","Cambodia":"Asia","China":"Asia",
+  "Georgia":"Asia","India":"Asia","Indonesia":"Asia","Iran":"Asia","Iraq":"Asia",
+  "Israel":"Asia","Japan":"Asia","Jordan":"Asia","Kazakhstan":"Asia","Kuwait":"Asia",
+  "Kyrgyzstan":"Asia","Laos":"Asia","Lebanon":"Asia","Malaysia":"Asia","Maldives":"Asia",
+  "Mongolia":"Asia","Myanmar":"Asia","Nepal":"Asia","North Korea":"Asia","Oman":"Asia",
+  "Pakistan":"Asia","Palestine":"Asia","Philippines":"Asia","Qatar":"Asia",
+  "Saudi Arabia":"Asia","Singapore":"Asia","South Korea":"Asia","Sri Lanka":"Asia",
+  "Syria":"Asia","Taiwan":"Asia","Tajikistan":"Asia","Thailand":"Asia",
+  "Timor-Leste":"Asia","Turkey":"Asia","Turkmenistan":"Asia",
+  "United Arab Emirates":"Asia","Uzbekistan":"Asia","Vietnam":"Asia","Yemen":"Asia",
+  // Europe
+  "Albania":"Europe","Andorra":"Europe","Austria":"Europe","Belarus":"Europe",
+  "Belgium":"Europe","Bosnia and Herzegovina":"Europe","Bulgaria":"Europe",
+  "Croatia":"Europe","Cyprus":"Europe","Czech Republic":"Europe","Denmark":"Europe",
+  "Estonia":"Europe","Finland":"Europe","France":"Europe","Germany":"Europe",
+  "Greece":"Europe","Hungary":"Europe","Iceland":"Europe","Ireland":"Europe",
+  "Italy":"Europe","Latvia":"Europe","Liechtenstein":"Europe","Lithuania":"Europe",
+  "Luxembourg":"Europe","Malta":"Europe","Moldova":"Europe","Monaco":"Europe",
+  "Montenegro":"Europe","Netherlands":"Europe","North Macedonia":"Europe",
+  "Norway":"Europe","Poland":"Europe","Portugal":"Europe","Romania":"Europe",
+  "Russia":"Europe","San Marino":"Europe","Serbia":"Europe","Slovakia":"Europe",
+  "Slovenia":"Europe","Spain":"Europe","Sweden":"Europe","Switzerland":"Europe",
+  "Ukraine":"Europe","United Kingdom":"Europe","Vatican City":"Europe",
+  // North America
+  "Antigua and Barbuda":"N. America","Bahamas":"N. America","Barbados":"N. America",
+  "Belize":"N. America","Canada":"N. America","Costa Rica":"N. America","Cuba":"N. America",
+  "Dominica":"N. America","Dominican Republic":"N. America","El Salvador":"N. America",
+  "Grenada":"N. America","Guatemala":"N. America","Haiti":"N. America",
+  "Honduras":"N. America","Jamaica":"N. America","Mexico":"N. America",
+  "Nicaragua":"N. America","Panama":"N. America","Saint Kitts and Nevis":"N. America",
+  "Saint Lucia":"N. America","Saint Vincent and the Grenadines":"N. America",
+  "Trinidad and Tobago":"N. America","United States":"N. America",
+  // South America
+  "Argentina":"S. America","Bolivia":"S. America","Brazil":"S. America",
+  "Chile":"S. America","Colombia":"S. America","Ecuador":"S. America",
+  "Guyana":"S. America","Paraguay":"S. America","Peru":"S. America",
+  "Suriname":"S. America","Uruguay":"S. America","Venezuela":"S. America",
+  // Oceania
+  "Australia":"Oceania","Fiji":"Oceania","Kiribati":"Oceania",
+  "Marshall Islands":"Oceania","Micronesia":"Oceania","Nauru":"Oceania",
+  "New Zealand":"Oceania","Palau":"Oceania","Papua New Guinea":"Oceania",
+  "Samoa":"Oceania","Solomon Islands":"Oceania","Tonga":"Oceania",
+  "Tuvalu":"Oceania","Vanuatu":"Oceania"
+};
+
+const CONTINENT_CLASS = {
+  "Africa":"africa","Asia":"asia","Europe":"europe",
+  "N. America":"namerica","S. America":"samerica","Oceania":"oceania"
+};
+
 // Build map: letter -> array of countries
 const byLetter = {};
 for (const c of ALL_COUNTRIES) {
@@ -529,28 +881,37 @@ for (const c of ALL_COUNTRIES) {
   (byLetter[l] = byLetter[l] || []).push(c);
 }
 
-// ── Local storage helpers ──────────────────────
-const LS_KEY = 'countryLetterGameScores';
+// ── Score storage (per user) ───────────────────
+// Format: { "A": { gary: 120, mi: 95 }, "B": { gary: 200 } }
+const LS_KEY = 'countryGameScores_v2';
 
 function loadScores() {
   try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }
   catch { return {}; }
 }
 
-function saveScore(letter, seconds) {
+function saveScore(letter, user, seconds) {
   const scores = loadScores();
-  const prev = scores[letter];
+  if (!scores[letter]) scores[letter] = {};
+  const prev = scores[letter][user];
   let isNew = false;
   if (prev === undefined || seconds < prev) {
-    scores[letter] = seconds;
+    scores[letter][user] = seconds;
     isNew = true;
   }
   localStorage.setItem(LS_KEY, JSON.stringify(scores));
   return isNew;
 }
 
-function getBest(letter) {
-  return loadScores()[letter];
+function getUserBest(letter, user) {
+  const s = loadScores();
+  return s[letter] ? s[letter][user] : undefined;
+}
+
+function getBothBests(letter) {
+  const s = loadScores();
+  const row = s[letter] || {};
+  return { gary: row.gary, mi: row.mi };
 }
 
 function fmtTime(s) {
@@ -559,7 +920,8 @@ function fmtTime(s) {
   return `${m}:${sec.toString().padStart(2, '0')}`;
 }
 
-// ── Game state ────────────────────────────────
+// ── Game state ─────────────────────────────────
+let currentUser   = '';
 let currentLetter = '';
 let targetCountries = [];
 let foundSet = new Set();
@@ -567,47 +929,88 @@ let timerInterval = null;
 let elapsedSeconds = 0;
 let gameComplete = false;
 
-// ── DOM refs ──────────────────────────────────
+// ── DOM refs ───────────────────────────────────
+const loginScreen  = document.getElementById('login-screen');
 const homeScreen   = document.getElementById('home-screen');
 const gameScreen   = document.getElementById('game-screen');
 const resultScreen = document.getElementById('result-screen');
 
-const letterGrid   = document.getElementById('letter-grid');
-const gameLetter   = document.getElementById('game-letter');
-const foundCount   = document.getElementById('found-count');
-const totalCount   = document.getElementById('total-count');
-const timerDisplay = document.getElementById('timer-display');
-const bestDisplay  = document.getElementById('best-display');
-const progressBar  = document.getElementById('progress-bar');
-const countryInput = document.getElementById('country-input');
-const submitBtn    = document.getElementById('submit-btn');
-const feedback     = document.getElementById('feedback');
-const countryList  = document.getElementById('country-list');
-const giveupBtn    = document.getElementById('giveup-btn');
+const letterGrid      = document.getElementById('letter-grid');
+const homePlayerBadge = document.getElementById('home-player-badge');
+const switchBtn       = document.getElementById('switch-btn');
+const gameLetter      = document.getElementById('game-letter');
+const playingAsBadge  = document.getElementById('playing-as-badge');
+const foundCount      = document.getElementById('found-count');
+const totalCount      = document.getElementById('total-count');
+const timerDisplay    = document.getElementById('timer-display');
+const bestDisplay     = document.getElementById('best-display');
+const progressBar     = document.getElementById('progress-bar');
+const countryInput    = document.getElementById('country-input');
+const submitBtn       = document.getElementById('submit-btn');
+const feedback        = document.getElementById('feedback');
+const countryList     = document.getElementById('country-list');
+const hintsList       = document.getElementById('hints-list');
+const giveupBtn       = document.getElementById('giveup-btn');
 
-// result screen
-const resultLetter   = document.getElementById('result-letter');
-const resultTitle    = document.getElementById('result-title');
-const newBestBadge   = document.getElementById('new-best-badge');
-const resultFound    = document.getElementById('result-found');
-const resultTotal    = document.getElementById('result-total');
-const resultTime     = document.getElementById('result-time');
-const resultBest     = document.getElementById('result-best');
-const missedSection  = document.getElementById('missed-section');
-const missedList     = document.getElementById('missed-list');
-const playAgainBtn   = document.getElementById('play-again-btn');
-const homeBtn        = document.getElementById('home-btn');
-const backBtn        = document.getElementById('back-btn');
+const resultLetter  = document.getElementById('result-letter');
+const resultTitle   = document.getElementById('result-title');
+const newBestBadge  = document.getElementById('new-best-badge');
+const resultFound   = document.getElementById('result-found');
+const resultTotal   = document.getElementById('result-total');
+const resultTime    = document.getElementById('result-time');
+const lbGary        = document.getElementById('lb-gary');
+const lbMi          = document.getElementById('lb-mi');
+const lbGaryCrown   = document.getElementById('lb-gary-crown');
+const lbMiCrown     = document.getElementById('lb-mi-crown');
+const missedSection = document.getElementById('missed-section');
+const missedList    = document.getElementById('missed-list');
+const playAgainBtn  = document.getElementById('play-again-btn');
+const homeBtn       = document.getElementById('home-btn');
+const backBtn       = document.getElementById('back-btn');
 
-// ── Build letter grid ─────────────────────────
+// ── Login ──────────────────────────────────────
+function login(user) {
+  currentUser = user;
+  updateHomePlayerBar();
+  showScreen('home-screen');
+  buildGrid();
+}
+
+function updateHomePlayerBar() {
+  homePlayerBadge.textContent = `Playing as: ${currentUser === 'gary' ? 'Gary' : 'Mi'}`;
+  homePlayerBadge.className = `home-player-badge ${currentUser}`;
+}
+
+switchBtn.addEventListener('click', () => showScreen('login-screen'));
+
+// ── Screen switcher ────────────────────────────
+function showScreen(id) {
+  [loginScreen, homeScreen, gameScreen, resultScreen].forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ── Build letter grid ──────────────────────────
 function buildGrid() {
   letterGrid.innerHTML = '';
   const scores = loadScores();
   'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(l => {
     const btn = document.createElement('button');
-    btn.className = 'letter-btn' + (scores[l] !== undefined ? ' has-score' : '');
-    btn.textContent = l;
-    // disable letters with no countries
+    const row = scores[l] || {};
+    const myBest = row[currentUser];
+
+    // Score label: show my best, or show if opponent played
+    let scoreLabel = '';
+    if (myBest !== undefined) {
+      scoreLabel = `★ ${fmtTime(myBest)}`;
+    } else {
+      const other = currentUser === 'gary' ? row.mi : row.gary;
+      const otherName = currentUser === 'gary' ? 'mi' : 'gary';
+      if (other !== undefined) scoreLabel = `${otherName}: ${fmtTime(other)}`;
+    }
+
+    btn.className = 'letter-btn' + (myBest !== undefined ? ' has-score' : '');
+    btn.innerHTML = `${l}<span class="btn-score">${scoreLabel}</span>`;
+
     if (!byLetter[l] || byLetter[l].length === 0) {
       btn.disabled = true;
       btn.style.opacity = '0.25';
@@ -618,13 +1021,39 @@ function buildGrid() {
   });
 }
 
-// ── Screen switcher ───────────────────────────
-function showScreen(id) {
-  [homeScreen, gameScreen, resultScreen].forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+// ── Blackout helper ────────────────────────────
+function blackout(name) {
+  return name.replace(/[a-zA-Z]/g, '█');
 }
 
-// ── Start game ────────────────────────────────
+// ── Build hints list ───────────────────────────
+function buildHintsList() {
+  hintsList.innerHTML = '';
+  for (const country of targetCountries) {
+    const div = document.createElement('div');
+    div.className = 'hint-item';
+    div.dataset.country = country;
+
+    const continent = CONTINENT[country] || '';
+    const cls = CONTINENT_CLASS[continent] || '';
+
+    div.innerHTML =
+      `<span class="hint-continent ${cls}">${continent}</span>` +
+      `<span class="hint-name">${blackout(country)}</span>`;
+
+    hintsList.appendChild(div);
+  }
+}
+
+function revealHint(country) {
+  const item = hintsList.querySelector(`[data-country="${CSS.escape(country)}"]`);
+  if (item) {
+    item.classList.add('revealed');
+    item.querySelector('.hint-name').textContent = country;
+  }
+}
+
+// ── Start game ─────────────────────────────────
 function startGame(letter) {
   currentLetter = letter;
   targetCountries = (byLetter[letter] || []).slice();
@@ -645,9 +1074,13 @@ function startGame(letter) {
   timerDisplay.className = 'stat-value timer-running';
   progressBar.style.width = '0%';
 
-  const best = getBest(letter);
+  playingAsBadge.textContent = currentUser === 'gary' ? 'Gary' : 'Mi';
+  playingAsBadge.className = `playing-as ${currentUser}`;
+
+  const best = getUserBest(letter, currentUser);
   bestDisplay.textContent = best !== undefined ? fmtTime(best) : '--';
 
+  buildHintsList();
   showScreen('game-screen');
   countryInput.focus();
 
@@ -660,14 +1093,13 @@ function startGame(letter) {
   }, 1000);
 }
 
-// ── Normalise input for fuzzy matching ────────
+// ── Normalise + aliases ────────────────────────
 function normalise(str) {
   return str.trim().toLowerCase()
     .replace(/[''`]/g, "'")
     .replace(/\s+/g, ' ');
 }
 
-// Accept common alternative names
 const ALIASES = {
   'cape verde': 'Cabo Verde',
   'congo republic': 'Congo',
@@ -677,17 +1109,8 @@ const ALIASES = {
   'czech': 'Czech Republic',
   'czechia': 'Czech Republic',
   'east timor': 'Timor-Leste',
-  'iran': 'Iran',
-  'north korea': 'North Korea',
-  'south korea': 'South Korea',
-  'korea': 'South Korea',
-  'laos': 'Laos',
-  'moldova': 'Moldova',
-  'myanmar': 'Myanmar',
   'burma': 'Myanmar',
-  'russia': 'Russia',
-  'syria': 'Syria',
-  'taiwan': 'Taiwan',
+  'korea': 'South Korea',
   'usa': 'United States',
   'us': 'United States',
   'united states of america': 'United States',
@@ -699,36 +1122,29 @@ const ALIASES = {
   'sao tome': 'Sao Tome and Principe',
   'saint kitts': 'Saint Kitts and Nevis',
   'st kitts': 'Saint Kitts and Nevis',
-  'saint lucia': 'Saint Lucia',
   'st lucia': 'Saint Lucia',
   'saint vincent': 'Saint Vincent and the Grenadines',
   'st vincent': 'Saint Vincent and the Grenadines',
   'trinidad': 'Trinidad and Tobago',
   'tobago': 'Trinidad and Tobago',
-  'vietnam': 'Vietnam',
   'viet nam': 'Vietnam',
-  'north macedonia': 'North Macedonia',
   'macedonia': 'North Macedonia',
-  'eswatini': 'Eswatini',
   'swaziland': 'Eswatini',
-  'palestine': 'Palestine',
   'west bank': 'Palestine',
   'holy see': 'Vatican City',
   'vatican': 'Vatican City',
-  'micronesia': 'Micronesia',
 };
 
 function resolveInput(raw) {
   const n = normalise(raw);
   if (ALIASES[n]) return ALIASES[n];
-  // try direct match
   for (const c of targetCountries) {
     if (normalise(c) === n) return c;
   }
   return null;
 }
 
-// ── Submit answer ─────────────────────────────
+// ── Submit answer ──────────────────────────────
 function submitAnswer() {
   if (gameComplete) return;
   const raw = countryInput.value.trim();
@@ -737,7 +1153,6 @@ function submitAnswer() {
   const resolved = resolveInput(raw);
 
   if (!resolved) {
-    // check if it starts with the right letter
     if (raw[0].toUpperCase() !== currentLetter) {
       setFeedback(`That doesn't start with ${currentLetter}!`, 'wrong');
     } else {
@@ -759,11 +1174,12 @@ function submitAnswer() {
     return;
   }
 
-  // ✓ Correct!
+  // Correct!
   foundSet.add(resolved);
   countryInput.value = '';
   setFeedback(`✓ ${resolved}`, 'correct');
   addCountryTag(resolved);
+  revealHint(resolved);
 
   foundCount.textContent = foundSet.size;
   progressBar.style.width = `${(foundSet.size / targetCountries.length) * 100}%`;
@@ -785,7 +1201,7 @@ function addCountryTag(name) {
   countryList.appendChild(tag);
 }
 
-// ── Finish game ───────────────────────────────
+// ── Finish game ────────────────────────────────
 function finishGame(completed) {
   gameComplete = true;
   clearInterval(timerInterval);
@@ -796,25 +1212,38 @@ function finishGame(completed) {
   const missed = targetCountries.filter(c => !foundSet.has(c));
   let isNewBest = false;
 
-  // Only save time if user completed all countries
   if (completed) {
-    isNewBest = saveScore(currentLetter, elapsedSeconds);
+    isNewBest = saveScore(currentLetter, currentUser, elapsedSeconds);
   }
 
-  const best = getBest(currentLetter);
+  const bests = getBothBests(currentLetter);
 
   // Populate result screen
   resultLetter.textContent = currentLetter;
   resultTitle.textContent = completed
-    ? 'You got them all!'
+    ? '🎉 You got them all!'
     : `You found ${foundSet.size} of ${targetCountries.length}`;
 
   newBestBadge.classList.toggle('show', isNewBest);
   resultFound.textContent = foundSet.size;
   resultTotal.textContent = targetCountries.length;
   resultTime.textContent = fmtTime(elapsedSeconds);
-  resultBest.textContent = best !== undefined ? fmtTime(best) : '--';
 
+  // Leaderboard
+  const garyT = bests.gary;
+  const miT   = bests.mi;
+  const garyWins = garyT !== undefined && (miT === undefined || garyT <= miT);
+  const miWins   = miT   !== undefined && (garyT === undefined || miT <= garyT);
+
+  lbGary.textContent = garyT !== undefined ? fmtTime(garyT) : '--';
+  lbGary.className = 'lb-time' + (garyT !== undefined ? ' has-score' : '') + (garyWins ? ' winner' : '');
+  lbGaryCrown.textContent = garyWins ? '👑' : '';
+
+  lbMi.textContent = miT !== undefined ? fmtTime(miT) : '--';
+  lbMi.className = 'lb-time' + (miT !== undefined ? ' has-score' : '') + (miWins ? ' winner' : '');
+  lbMiCrown.textContent = miWins ? '👑' : '';
+
+  // Missed
   missedList.innerHTML = '';
   if (missed.length > 0) {
     missedSection.style.display = '';
@@ -829,10 +1258,10 @@ function finishGame(completed) {
   }
 
   showScreen('result-screen');
-  buildGrid(); // refresh stars
+  buildGrid();
 }
 
-// ── Event listeners ───────────────────────────
+// ── Event listeners ────────────────────────────
 countryInput.addEventListener('keydown', e => {
   if (e.key === 'Enter') submitAnswer();
 });
@@ -856,9 +1285,6 @@ homeBtn.addEventListener('click', () => {
   showScreen('home-screen');
   buildGrid();
 });
-
-// ── Init ──────────────────────────────────────
-buildGrid();
 </script>
 </body>
 </html>
